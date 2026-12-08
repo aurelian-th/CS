@@ -1,0 +1,256 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[      8935,        247]
+NotebookOptionsPosition[      7545,        223]
+NotebookOutlinePosition[      7859,        237]
+CellTagsIndexPosition[      7816,        234]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["Laboratory Work No. 6: Hash Functions and Digital Signatures", "Title",ExpressionUUID->"5af2d18e-aa2b-4004-a6b0-6a91e308834c"],
+
+Cell["\<\
+Variant 25: i = Mod[25, 24] + 1 = 2 (Task 2: RSA + MD5; Task 3: ElGamal + MD4)\
+\>", "Subtitle",ExpressionUUID->"734f38c6-7531-40e3-ba62-84bec6da2849"],
+
+Cell["Message m from Laboratory Work No. 2", "Section",ExpressionUUID->"95ff95fb-1dcc-40d9-8df9-b92a0909cf32"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"msgPath", "=", 
+   RowBox[{"FileNameJoin", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"ParentDirectory", "[", 
+       RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ",", "\"\<data\>\"", 
+      ",", "\"\<message_m.txt\>\""}], "}"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"msg", "=", 
+   RowBox[{"Import", "[", 
+    RowBox[{"msgPath", ",", "\"\<Text\>\"", ",", 
+     RowBox[{"CharacterEncoding", "->", "\"\<UTF-8\>\""}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{"StringLength", "[", "msg", "]"}]}], "Input",ExpressionUUID->\
+"5edfc5ba-4ffd-404d-8e2f-21788616915a"],
+
+Cell["Task 2: RSA Digital Signature (MD5, >= 3072 bits)", "Section",ExpressionUUID->"08163104-84da-4f2a-a163-86ac592cbc06"],
+
+Cell[BoxData[{
+ RowBox[{"md5Hex", "=", 
+  RowBox[{"Hash", "[", 
+   RowBox[{"msg", ",", "\"\<MD5\>\"", ",", "\"\<HexString\>\""}], "]"}]}], "\n", 
+ RowBox[{"hRSA", "=", 
+  RowBox[{"FromDigits", "[", 
+   RowBox[{"md5Hex", ",", "16"}], "]"}]}]}], "Input",ExpressionUUID->\
+"4d6f8f27-8885-446d-ab78-2443792f6bef"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"pRSA", "=", 
+   RowBox[{"RandomPrime", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      SuperscriptBox["2", "1535"], ",", 
+      RowBox[{
+       SuperscriptBox["2", "1536"], "-", "1"}]}], "}"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"qRSA", "=", 
+   RowBox[{"RandomPrime", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      SuperscriptBox["2", "1535"], ",", 
+      RowBox[{
+       SuperscriptBox["2", "1536"], "-", "1"}]}], "}"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"While", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"pRSA", "==", "qRSA"}], "||", 
+     RowBox[{
+      RowBox[{"BitLength", "[", 
+       RowBox[{"pRSA", "*", "qRSA"}], "]"}], "<", "3072"}]}], ",", 
+    RowBox[{
+     RowBox[{"pRSA", "=", 
+      RowBox[{"RandomPrime", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         SuperscriptBox["2", "1535"], ",", 
+         RowBox[{
+          SuperscriptBox["2", "1536"], "-", "1"}]}], "}"}], "]"}]}], ";", 
+     RowBox[{"qRSA", "=", 
+      RowBox[{"RandomPrime", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         SuperscriptBox["2", "1535"], ",", 
+         RowBox[{
+          SuperscriptBox["2", "1536"], "-", "1"}]}], "}"}], "]"}]}], ";"}]}], 
+   "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"nRSA", "=", 
+   RowBox[{"pRSA", "*", "qRSA"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"phiRSA", "=", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{"pRSA", "-", "1"}], ")"}], "*", 
+    RowBox[{"(", 
+     RowBox[{"qRSA", "-", "1"}], ")"}]}]}], ";"}], "\n", 
+ RowBox[{"BitLength", "[", "nRSA", "]"}]}], "Input",ExpressionUUID->"e36dcbca-\
+16e4-4fa2-94fa-16094c8e86b2"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"eRSA", "=", "65537"}], ";"}], "\n", 
+ RowBox[{"GCD", "[", 
+  RowBox[{"eRSA", ",", "phiRSA"}], "]"}], "\n", 
+ RowBox[{"dRSA", "=", 
+  RowBox[{"PowerMod", "[", 
+   RowBox[{"eRSA", ",", 
+    RowBox[{"-", "1"}], ",", "phiRSA"}], "]"}]}]}], "Input",ExpressionUUID->\
+"25864042-8138-4266-95b5-904c5be716d5"],
+
+Cell[BoxData[{
+ RowBox[{"sRSA", "=", 
+  RowBox[{"PowerMod", "[", 
+   RowBox[{"hRSA", ",", "dRSA", ",", "nRSA"}], "]"}]}], "\n", 
+ RowBox[{"hRSAVerified", "=", 
+  RowBox[{"PowerMod", "[", 
+   RowBox[{"sRSA", ",", "eRSA", ",", "nRSA"}], "]"}]}], "\n", 
+ RowBox[{"hRSAVerified", "==", "hRSA"}]}], "Input",ExpressionUUID->"060d2708-\
+6f08-40c0-9dee-61c9f18ad566"],
+
+Cell["Task 3: ElGamal Digital Signature (MD4, 2048-bit p, g = 2)", "Section",ExpressionUUID->"faa403d3-1e47-4944-b70a-39cee39b01c1"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+  "pEG", "=", 
+   "32317006071311007300153513477825163362488057133489075174588434139269806834\
+136210002792056362640164685458556357935330816928829023080573472625273554742461\
+245741026202527916572972862706300325263428213145766931414223654220941111348629\
+991657478268034230553086349050635557712219187890332729569696129743856241741236\
+237225197346402691855797767976823014625397933058015226858730761197532436467475\
+855460715043896844940366130497697812854295958659597567051283852132784468522925\
+504568272879113720098931873959143374175837826000278034973198552060607533234122\
+603254684088120031105907484281003994966956119696956248629032338072839127039"}]\
+, ";"}], "\n", 
+ RowBox[{
+  RowBox[{"gEG", "=", "2"}], ";"}], "\n", 
+ RowBox[{"BitLength", "[", "pEG", "]"}]}], "Input",ExpressionUUID->"06ee13bc-\
+061b-43dd-b76b-fb6dc87e0b9f"],
+
+Cell[BoxData[{
+ RowBox[{"md4Hex", "=", 
+  RowBox[{"Hash", "[", 
+   RowBox[{"msg", ",", "\"\<MD4\>\"", ",", "\"\<HexString\>\""}], "]"}]}], "\n", 
+ RowBox[{"hEG", "=", 
+  RowBox[{"FromDigits", "[", 
+   RowBox[{"md4Hex", ",", "16"}], "]"}]}]}], "Input",ExpressionUUID->\
+"34c36021-213f-4882-b7aa-c4e21ee0f9d7"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"xEG", "=", 
+   RowBox[{"RandomInteger", "[", 
+    RowBox[{"{", 
+     RowBox[{"2", ",", 
+      RowBox[{"pEG", "-", "2"}]}], "}"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"yEG", "=", 
+   RowBox[{"PowerMod", "[", 
+    RowBox[{"gEG", ",", "xEG", ",", "pEG"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"kEG", "=", 
+   RowBox[{"RandomInteger", "[", 
+    RowBox[{"{", 
+     RowBox[{"2", ",", 
+      RowBox[{"pEG", "-", "2"}]}], "}"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"While", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"GCD", "[", 
+      RowBox[{"kEG", ",", 
+       RowBox[{"pEG", "-", "1"}]}], "]"}], "!=", "1"}], ",", 
+    RowBox[{"kEG", "=", 
+     RowBox[{"RandomInteger", "[", 
+      RowBox[{"{", 
+       RowBox[{"2", ",", 
+        RowBox[{"pEG", "-", "2"}]}], "}"}], "]"}]}]}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"rEG", "=", 
+   RowBox[{"PowerMod", "[", 
+    RowBox[{"gEG", ",", "kEG", ",", "pEG"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"sEG", "=", 
+   RowBox[{"Mod", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"hEG", "-", 
+        RowBox[{"xEG", "*", "rEG"}]}], ")"}], "*", 
+      RowBox[{"PowerMod", "[", 
+       RowBox[{"kEG", ",", 
+        RowBox[{"-", "1"}], ",", 
+        RowBox[{"pEG", "-", "1"}]}], "]"}]}], ",", 
+     RowBox[{"pEG", "-", "1"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"v1EG", "=", 
+   RowBox[{"Mod", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"PowerMod", "[", 
+       RowBox[{"yEG", ",", "rEG", ",", "pEG"}], "]"}], "*", 
+      RowBox[{"PowerMod", "[", 
+       RowBox[{"rEG", ",", "sEG", ",", "pEG"}], "]"}]}], ",", "pEG"}], 
+    "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"v2EG", "=", 
+   RowBox[{"PowerMod", "[", 
+    RowBox[{"gEG", ",", "hEG", ",", "pEG"}], "]"}]}], ";"}], "\n", 
+ RowBox[{"v1EG", "==", "v2EG"}]}], "Input",ExpressionUUID->"e9c8ed0b-d566-\
+4fb7-bd4e-9f83e5753290"]
+},
+FrontEndVersion->"15.0 for Linux x86 (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"2384ca92-59eb-4de0-82b9-32f5784925ff"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 132, 0, 70, "Title",ExpressionUUID->"5af2d18e-aa2b-4004-a6b0-6a91e308834c"],
+Cell[689, 22, 161, 2, 70, "Subtitle",ExpressionUUID->"734f38c6-7531-40e3-ba62-84bec6da2849"],
+Cell[853, 26, 110, 0, 70, "Section",ExpressionUUID->"95ff95fb-1dcc-40d9-8df9-b92a0909cf32"],
+Cell[966, 28, 606, 15, 70, "Input",ExpressionUUID->"5edfc5ba-4ffd-404d-8e2f-21788616915a"],
+Cell[1575, 45, 123, 0, 70, "Section",ExpressionUUID->"08163104-84da-4f2a-a163-86ac592cbc06"],
+Cell[1701, 47, 309, 7, 70, "Input",ExpressionUUID->"4d6f8f27-8885-446d-ab78-2443792f6bef"],
+Cell[2013, 56, 1598, 52, 70, "Input",ExpressionUUID->"e36dcbca-16e4-4fa2-94fa-16094c8e86b2"],
+Cell[3614, 110, 337, 9, 70, "Input",ExpressionUUID->"25864042-8138-4266-95b5-904c5be716d5"],
+Cell[3954, 121, 359, 8, 70, "Input",ExpressionUUID->"060d2708-6f08-40c0-9dee-61c9f18ad566"],
+Cell[4316, 131, 132, 0, 70, "Section",ExpressionUUID->"faa403d3-1e47-4944-b70a-39cee39b01c1"],
+Cell[4451, 133, 868, 16, 70, "Input",ExpressionUUID->"06ee13bc-061b-43dd-b76b-fb6dc87e0b9f"],
+Cell[5322, 151, 308, 7, 70, "Input",ExpressionUUID->"34c36021-213f-4882-b7aa-c4e21ee0f9d7"],
+Cell[5633, 160, 1908, 61, 70, "Input",ExpressionUUID->"e9c8ed0b-d566-4fb7-bd4e-9f83e5753290"]
+}
+]
+*)
+
+(* End of internal cache information *)

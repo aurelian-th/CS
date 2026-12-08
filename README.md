@@ -15,4 +15,4 @@ This repository contains the laboratory assignments and implementations for the 
 - **Lab 3:** Polyalphabetic ciphers.
 - **Lab 4:** Block ciphers and the DES algorithm.
 - **Lab 5:** Public key cryptography.
-- **Lab 6:** Hash functions and digital signatures.
+- [Lab 6: Hash Functions and Digital Signatures](Lab%206/README.md) — RSA-MD5 (3072-bit) and ElGamal-MD4 (2048-bit) digital signatures in Wolfram Mathematica and Python.
